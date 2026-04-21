@@ -1,0 +1,48 @@
+cluster: customer-support-agent
+gpu_budget_mb: 18000
+ram_budget_mb: 32000
+router: router
+
+model router:
+  source: hf://neurometric/router-1b-v2
+  tier: resident
+  memory_mb: 1400
+  priority: critical
+  max_active_sessions: 16
+  route_key: entry
+  co_activate: billing, technical, legal
+
+model billing:
+  source: hf://neurometric/billing-phi3
+  tier: resident
+  memory_mb: 1100
+  priority: high
+  max_active_sessions: 8
+  route_key: billing
+  co_activate: router
+
+model technical:
+  source: hf://neurometric/tech-phi3
+  tier: resident
+  memory_mb: 1200
+  priority: high
+  max_active_sessions: 8
+  route_key: technical
+  co_activate: router
+
+model legal:
+  source: hf://neurometric/legal-phi3
+  tier: standby
+  memory_mb: 900
+  priority: normal
+  max_active_sessions: 4
+  route_key: legal
+  co_activate: router
+
+model fallback:
+  source: remote://anthropic/claude-haiku
+  tier: remote
+  memory_mb: 0
+  priority: low
+  max_active_sessions: 32
+  route_key: fallback
